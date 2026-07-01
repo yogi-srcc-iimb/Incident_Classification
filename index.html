@@ -1,0 +1,203 @@
+
+<style>
+  .wrap { padding: 1.5rem; max-width: 600px; margin: 0 auto; }
+  .field { margin-bottom: 1.25rem; }
+  label { display: block; font-size: 13px; color: var(--color-text-secondary); margin-bottom: 6px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+  select { width: 100%; }
+  .result-card { border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); padding: 1.25rem 1.5rem; margin-top: 1.75rem; background: var(--color-background-primary); }
+  .priority-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: var(--border-radius-md); font-size: 13px; font-weight: 500; margin-bottom: 1rem; }
+  .p1 { background: #FCEBEB; color: #A32D2D; }
+  .p2 { background: #FAEEDA; color: #854F0B; }
+  .p3 { background: #E6F1FB; color: #185FA5; }
+  .p4 { background: #EAF3DE; color: #3B6D11; }
+  .result-title { font-size: 18px; font-weight: 500; color: var(--color-text-primary); margin: 0 0 6px; }
+  .result-desc { font-size: 14px; color: var(--color-text-secondary); line-height: 1.6; margin: 0 0 1rem; }
+  .sla-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 1rem; }
+  .sla-item { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; }
+  .sla-label { font-size: 11px; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+  .sla-value { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+  .examples { margin-top: 1rem; border-top: 0.5px solid var(--color-border-tertiary); padding-top: 1rem; }
+  .examples-label { font-size: 11px; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
+  .example-item { font-size: 13px; color: var(--color-text-secondary); padding: 4px 0; display: flex; align-items: flex-start; gap: 6px; }
+  .dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; margin-top: 6px; }
+  .dot-p1 { background: #A32D2D; }
+  .dot-p2 { background: #854F0B; }
+  .dot-p3 { background: #185FA5; }
+  .dot-p4 { background: #3B6D11; }
+  .divider { border: none; border-top: 0.5px solid var(--color-border-tertiary); margin: 1.5rem 0; }
+  .header { margin-bottom: 1.75rem; }
+  .header h2 { font-size: 18px; font-weight: 500; margin: 0 0 4px; color: var(--color-text-primary); }
+  .header p { font-size: 14px; color: var(--color-text-secondary); margin: 0; }
+  .security-note { font-size: 12px; color: var(--color-text-warning); background: var(--color-background-warning); border-radius: var(--border-radius-md); padding: 8px 12px; margin-top: 10px; display: none; }
+</style>
+
+<div class="wrap">
+  <h2 class="sr-only">Rituals incident priority classifier — select impact and urgency to get a recommended priority level</h2>
+
+  <div class="header">
+    <h2><i class="ti ti-alert-circle" aria-hidden="true" style="font-size:18px; vertical-align:-2px; margin-right:6px;"></i>Incident priority classifier</h2>
+    <p>Select the incident details below to get a recommended priority.</p>
+  </div>
+
+  <div class="field">
+    <label for="impact">Business impact</label>
+    <select id="impact" onchange="classify()">
+      <option value="">— Select impact —</option>
+      <option value="critical">Critical — Major revenue, customer, security or operational impact</option>
+      <option value="high">High — Important process affected, limited in scope</option>
+      <option value="medium">Medium — Limited impact to small group or single process</option>
+      <option value="low">Low — Minor inconvenience, no business disruption</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="urgency">Urgency</label>
+    <select id="urgency" onchange="classify()">
+      <option value="">— Select urgency —</option>
+      <option value="critical">Critical — Immediate action required, no workaround</option>
+      <option value="high">High — Fast response needed, workaround is limited</option>
+      <option value="medium">Medium — Can be handled in normal support flow</option>
+      <option value="low">Low — Can be planned or scheduled</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="scope">Scope</label>
+    <select id="scope" onchange="classify()">
+      <option value="">— Select scope —</option>
+      <option value="global">Global — Multiple countries, channels or major platforms</option>
+      <option value="regional">Regional — One country or region</option>
+      <option value="local">Local — One store, team or small group</option>
+      <option value="individual">Individual — One user, device or account</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="security">Security or privacy risk?</label>
+    <select id="security" onchange="classify()">
+      <option value="">— Select —</option>
+      <option value="yes">Yes — Customer data, breach or legal/compliance risk</option>
+      <option value="no">No — No security or privacy concern</option>
+    </select>
+  </div>
+
+  <div id="security-note" class="security-note">
+    <i class="ti ti-shield-exclamation" aria-hidden="true"></i> Security or privacy risk detected — this is an automatic P1 trigger. Notify the Data Protection Officer and Legal team immediately.
+  </div>
+
+  <div id="result" style="display:none;">
+    <hr class="divider">
+    <div class="result-card">
+      <div id="badge" class="priority-badge"></div>
+      <p id="result-title" class="result-title"></p>
+      <p id="result-desc" class="result-desc"></p>
+      <div class="sla-grid">
+        <div class="sla-item">
+          <div class="sla-label">Initial response</div>
+          <div id="sla-response" class="sla-value"></div>
+        </div>
+        <div class="sla-item">
+          <div class="sla-label">Update frequency</div>
+          <div id="sla-update" class="sla-value"></div>
+        </div>
+        <div class="sla-item">
+          <div class="sla-label">Target resolution</div>
+          <div id="sla-resolution" class="sla-value"></div>
+        </div>
+        <div class="sla-item">
+          <div class="sla-label">Escalation</div>
+          <div id="sla-escalation" class="sla-value"></div>
+        </div>
+      </div>
+      <div class="examples">
+        <div class="examples-label">Example incidents at this level</div>
+        <div id="examples-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const data = {
+  P1: {
+    label: "P1 — Critical",
+    css: "p1",
+    dot: "dot-p1",
+    icon: "ti-alert-triangle",
+    title: "Immediate response required",
+    desc: "A severe incident with major customer, revenue, operational, security, or reputational impact. Core services are unavailable or seriously impaired. Initiate a war room, notify senior stakeholders, and focus on restoring service.",
+    sla: { response: "15 minutes", update: "Every 30–60 min", resolution: "4–8 hours", escalation: "IT leadership + execs" },
+    examples: ["Webshop down across multiple countries","Payment processing unavailable globally","POS outage across many stores","Warehouse cannot pick or ship orders","Confirmed customer data breach"]
+  },
+  P2: {
+    label: "P2 — High",
+    css: "p2",
+    dot: "dot-p2",
+    icon: "ti-alert-hexagon",
+    title: "Rapid response during business hours",
+    desc: "A significant incident affecting a critical service, region, channel, or customer group. Impact is material but contained. A workaround may exist but creates operational strain.",
+    sla: { response: "30–60 minutes", update: "Every 2–4 hours", resolution: "Within 24 hours", escalation: "Service owner + BU lead" },
+    examples: ["Checkout failing in one country","Promo code broken during national campaign","POS issue in several regional stores","Customer service platform down for one region","SAP stock delays for one distribution centre"]
+  },
+  P3: {
+    label: "P3 — Medium",
+    css: "p3",
+    dot: "dot-p3",
+    icon: "ti-info-circle",
+    title: "Standard support response",
+    desc: "A moderate issue affecting a small number of users, stores, or processes. Business can continue, usually with a reasonable workaround. No immediate customer or revenue impact.",
+    sla: { response: "4–8 business hours", update: "Daily or as needed", resolution: "2–5 business days", escalation: "Within normal support" },
+    examples: ["One POS terminal down, others available","Product images missing on a few pages","Single employee cannot access reporting","Minor integration delay with no impact","Receipt printer failure in one store"]
+  },
+  P4: {
+    label: "P4 — Low",
+    css: "p4",
+    dot: "dot-p4",
+    icon: "ti-circle-check",
+    title: "Queue-based handling",
+    desc: "A minor issue, service request, or cosmetic defect with little or no business impact. Can be handled through normal support or planned delivery. No emergency escalation needed.",
+    sla: { response: "1–2 business days", update: "As needed", resolution: "5–10 business days", escalation: "None required" },
+    examples: ["Password reset or new user request","Website typo or minor content update","Small UI alignment issue","Request for a new report or configuration","How-to question from a colleague"]
+  }
+};
+
+const matrix = {
+  critical: { critical: "P1", high: "P1", medium: "P2", low: "P2" },
+  high:     { critical: "P1", high: "P2", medium: "P2", low: "P3" },
+  medium:   { critical: "P2", high: "P3", medium: "P3", low: "P4" },
+  low:      { critical: "P3", high: "P3", medium: "P4", low: "P4" }
+};
+
+function classify() {
+  const impact = document.getElementById("impact").value;
+  const urgency = document.getElementById("urgency").value;
+  const scope = document.getElementById("scope").value;
+  const security = document.getElementById("security").value;
+
+  const secNote = document.getElementById("security-note");
+  secNote.style.display = security === "yes" ? "block" : "none";
+
+  if (!impact || !urgency) { document.getElementById("result").style.display = "none"; return; }
+
+  let priority = matrix[impact][urgency];
+
+  if (security === "yes") priority = "P1";
+  if (scope === "global" && (priority === "P3" || priority === "P4")) priority = "P2";
+  if (scope === "individual" && priority === "P2" && security !== "yes") priority = "P3";
+
+  const d = data[priority];
+  document.getElementById("badge").className = "priority-badge " + d.css;
+  document.getElementById("badge").innerHTML = `<i class="ti ${d.icon}" aria-hidden="true" style="font-size:16px;"></i> ${d.label}`;
+  document.getElementById("result-title").textContent = d.title;
+  document.getElementById("result-desc").textContent = d.desc;
+  document.getElementById("sla-response").textContent = d.sla.response;
+  document.getElementById("sla-update").textContent = d.sla.update;
+  document.getElementById("sla-resolution").textContent = d.sla.resolution;
+  document.getElementById("sla-escalation").textContent = d.sla.escalation;
+
+  const list = document.getElementById("examples-list");
+  list.innerHTML = d.examples.map(e => `<div class="example-item"><span class="dot ${d.dot}"></span>${e}</div>`).join("");
+
+  document.getElementById("result").style.display = "block";
+}
+</script>
